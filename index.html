@@ -165,6 +165,14 @@ function switchTab(idx) {
   });
   active = idx;
 }
+
+// Auto-refresco cada 20 segundos, solo si la pestaña está visible
+setInterval(() => {
+  if (document.visibilityState !== 'visible') return;
+  const frames = framesEl.querySelectorAll('iframe');
+  const f = frames[active];
+  if (f) f.src = BASE + '?gid=' + f.dataset.gid + '&single=true&output=html&rm=minimal&t=' + Date.now();
+}, 20000);
 </script>
 </body>
 </html>
