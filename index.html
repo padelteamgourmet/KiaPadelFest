@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuadros KPF Málaga 2026 · PTG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --color-court:      #1a3a2a;
+    --color-court-mid:  #2d5c40;
+    --color-ball:       #c8e63c;
+    --color-paper:      #f5f0e8;
+    --color-paper-deep: #e8e0d0;
+    --color-ink:        #1a1a1a;
+    --color-muted:      #6b7a6b;
+    --color-white:      #ffffff;
+    --radius:           6px;
+    --font-display:     'Bricolage Grotesque', sans-serif;
+    --font-ui:          'Geist', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-ui);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--color-court);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 3px solid var(--color-ball);
+  }
+  .logo-mark {
+    width: 40px; height: 40px;
+    background: var(--color-ball);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--color-court);
+    flex-shrink: 0;
+  }
+  .header-text h1 {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--color-white);
+    letter-spacing: -0.3px;
+    line-height: 1.1;
+  }
+  .header-text p {
+    font-size: 12px;
+    color: var(--color-ball);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* ── TABS ── */
+  .tabs-bar {
+    background: var(--color-court);
+    padding: 0 32px;
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs-bar::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    padding: 12px 18px;
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.55);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: color .15s, border-color .15s;
+    white-space: nowrap;
+    letter-spacing: 0.2px;
+  }
+  .tab-btn:hover { color: rgba(255,255,255,0.85); }
+  .tab-btn.active {
+    color: var(--color-ball);
+    border-bottom-color: var(--color-ball);
+  }
+
+  /* ── MAIN CONTENT ── */
+  main {
+    padding: 28px 32px 48px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── TABLE ── */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius);
+    box-shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.06);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    background: var(--color-white);
+  }
+  thead tr {
+    background: var(--color-court);
+  }
+  thead th {
+    padding: 11px 14px;
+    text-align: left;
+    color: var(--color-white);
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  thead th:first-child { border-radius: var(--radius) 0 0 0; }
+  thead th:last-child  { border-radius: 0 var(--radius) 0 0; }
+
+  tbody tr {
+    border-bottom: 1px solid var(--color-paper-deep);
+    transition: background .1s;
+  }
+  tbody tr:hover { background: #f0ece3; }
+  tbody tr:last-child { border-bottom: none; }
+
+  tbody td {
+    padding: 10px 14px;
+    color: var(--color-ink);
+    vertical-align: middle;
+    line-height: 1.4;
+  }
+
+  /* Zebra para filas pares */
+  tbody tr:nth-child(even) { background: var(--color-paper); }
+  tbody tr:nth-child(even):hover { background: #ebe6dc; }
+
+  /* Celda vacía */
+  td.empty { color: var(--color-muted); font-style: italic; font-size: 12px; }
+
+  /* ── LOADING / ERROR ── */
+  .state-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    gap: 12px;
+    color: var(--color-muted);
+    font-size: 14px;
+  }
+  .spinner {
+    width: 28px; height: 28px;
+    border: 3px solid var(--color-paper-deep);
+    border-top-color: var(--color-court);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-icon { font-size: 28px; }
+
+  /* ── BADGE DE CATEGORÍA ── */
+  .cat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .cat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--color-court);
+    color: var(--color-ball);
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 20px;
+  }
+  .cat-desc {
+    font-size: 12px;
+    color: var(--color-muted);
+    font-weight: 400;
+  }
+
+  .last-update {
+    font-size: 11px;
+    color: var(--color-muted);
+    margin-top: 10px;
+    text-align: right;
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 16px 16px; }
+    .tabs-bar { padding: 0 16px; }
+    main { padding: 20px 16px 40px; }
+    .tab-btn { padding: 10px 12px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">PTG</div>
+  <div class="header-text">
+    <h1>Cuadros KPF Málaga 2026</h1>
+    <p>Padel Team Gourmet</p>
+  </div>
+</header>
+
+<nav class="tabs-bar">
+  <button class="tab-btn active" data-tab="0">3ª Masc</button>
+  <button class="tab-btn" data-tab="1">4ª Masc</button>
+  <button class="tab-btn" data-tab="2">5ª Masc</button>
+  <button class="tab-btn" data-tab="3">3ª Fem A</button>
+  <button class="tab-btn" data-tab="4">3ª Fem B</button>
+  <button class="tab-btn" data-tab="5">4ª Fem</button>
+</nav>
+
+<main>
+  <div id="panel-0" class="tab-panel active"></div>
+  <div id="panel-1" class="tab-panel"></div>
+  <div id="panel-2" class="tab-panel"></div>
+  <div id="panel-3" class="tab-panel"></div>
+  <div id="panel-4" class="tab-panel"></div>
+  <div id="panel-5" class="tab-panel"></div>
+</main>
+
+<script>
+const BASE = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR0nGRuhtSu2l2v3P-dSIWPHHjOOgJdh3RTJ-mgp7s3XEvtaftRiBM2UyHYtGqMNdyTkjxpTeefbQe6/pub';
+
+const TABS = [
+  { label: '3ª Masc',  gid: '1372441217', loaded: false },
+  { label: '4ª Masc',  gid: '632687940',  loaded: false },
+  { label: '5ª Masc',  gid: '17932405',   loaded: false },
+  { label: '3ª Fem A', gid: '1202044763', loaded: false },
+  { label: '3ª Fem B', gid: '843317061',  loaded: false },
+  { label: '4ª Fem',   gid: '1684756222', loaded: false },
+];
+
+let activeTab = 0;
+
+/* ── CSV parser ── */
+function parseCSV(text) {
+  const rows = [];
+  const lines = text.split(/\r?\n/);
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    const cells = [];
+    let inQ = false, cell = '';
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQ && line[i+1] === '"') { cell += '"'; i++; }
+        else inQ = !inQ;
+      } else if (ch === ',' && !inQ) {
+        cells.push(cell); cell = '';
+      } else {
+        cell += ch;
+      }
+    }
+    cells.push(cell);
+    rows.push(cells);
+  }
+  return rows;
+}
+
+/* ── Render table ── */
+function renderTable(rows, panelEl, label) {
+  if (!rows.length) {
+    panelEl.innerHTML = `
+      <div class="state-box">
+        <span class="error-icon">📋</span>
+        <span>No hay datos disponibles en esta categoría.</span>
+      </div>`;
+    return;
+  }
+
+  const now = new Date().toLocaleString('es-ES', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+
+  // First non-empty row = headers
+  let headerIdx = 0;
+  while (headerIdx < rows.length && rows[headerIdx].every(c => !c.trim())) headerIdx++;
+  if (headerIdx >= rows.length) return;
+
+  const headers = rows[headerIdx];
+  const dataRows = rows.slice(headerIdx + 1);
+
+  // Skip trailing empty rows
+  const filteredRows = dataRows.filter(r => r.some(c => c.trim()));
+
+  let html = `
+    <div class="cat-header">
+      <span class="cat-badge">⬤ ${label}</span>
+      <span class="cat-desc">${filteredRows.length} filas · KPF Málaga 2026</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>`;
+
+  for (const h of headers) {
+    html += `<th>${h || '&nbsp;'}</th>`;
+  }
+  html += `</tr></thead><tbody>`;
+
+  for (const row of filteredRows) {
+    html += '<tr>';
+    for (let i = 0; i < headers.length; i++) {
+      const val = (row[i] || '').trim();
+      html += val
+        ? `<td>${val}</td>`
+        : `<td class="empty">—</td>`;
+    }
+    // Extra cols beyond headers
+    for (let i = headers.length; i < row.length; i++) {
+      const val = (row[i] || '').trim();
+      if (val) html += `<td>${val}</td>`;
+    }
+    html += '</tr>';
+  }
+
+  html += `</tbody></table></div>
+    <p class="last-update">Actualizado: ${now}</p>`;
+
+  panelEl.innerHTML = html;
+}
+
+/* ── Load tab data ── */
+async function loadTab(idx) {
+  const tab = TABS[idx];
+  const panel = document.getElementById(`panel-${idx}`);
+
+  if (tab.loaded) return;
+
+  panel.innerHTML = `<div class="state-box"><div class="spinner"></div><span>Cargando ${tab.label}…</span></div>`;
+
+  try {
+    const url = `${BASE}?gid=${tab.gid}&single=true&output=csv`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const text = await res.text();
+    const rows = parseCSV(text);
+    renderTable(rows, panel, tab.label);
+    tab.loaded = true;
+  } catch (err) {
+    panel.innerHTML = `
+      <div class="state-box">
+        <span class="error-icon">⚠️</span>
+        <span>Error al cargar ${tab.label}: ${err.message}</span>
+      </div>`;
+  }
+}
+
+/* ── Tab switching ── */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const idx = +btn.dataset.tab;
+    if (idx === activeTab) return;
+
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+
+    btn.classList.add('active');
+    document.getElementById(`panel-${idx}`).classList.add('active');
+    activeTab = idx;
+    loadTab(idx);
+  });
+});
+
+/* ── Initial load ── */
+loadTab(0);
+</script>
+</body>
+</html>
